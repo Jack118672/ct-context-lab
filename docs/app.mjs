@@ -5,6 +5,7 @@ const $ = id => document.getElementById(id);
 const sliceControl = $('slice-control');
 const windowControl = $('window-control');
 const downloadButton = $('download-config');
+const copyConfigButton = $('copy-config');
 let state = null;
 let renderedWindow = null;
 let version = 0;
@@ -61,6 +62,11 @@ async function updateExplorer() {
   state = null;
   renderedWindow = null;
   downloadButton.disabled = true;
+  copyConfigButton.disabled = true;
+  $('export-feedback').textContent = '';
+  $('config-fallback').hidden = true;
+  $('config-fallback').open = false;
+  $('config-json').value = '';
   const center = Number(sliceControl.value);
   const probability = Number(document.querySelector('input[name="missing"]:checked').value);
   const selectedWindow = windowById(windowControl.value);
@@ -94,11 +100,13 @@ async function updateExplorer() {
     renderChannelMap('context-channels', state.context, selectedWindow, [state.neighbors[0].reason, 'available', state.neighbors[1].reason]);
     renderedWindow = selectedWindow;
     downloadButton.disabled = false;
+    copyConfigButton.disabled = false;
   } catch (error) {
     if (token !== version) return;
     state = null;
     renderedWindow = null;
     downloadButton.disabled = true;
+    copyConfigButton.disabled = true;
     $('replacement-count').textContent = 'The interactive explorer could not initialize.';
     $('replacement-breakdown').textContent = 'Use a current browser over HTTPS or localhost. Study methods remain readable below.';
     console.error(error);
@@ -119,6 +127,29 @@ downloadButton.addEventListener('click', () => {
   link.download = `ct-context-phantom-slice-${two(state.center)}.json`;
   document.body.append(link); link.click(); link.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
+  $('export-feedback').textContent = 'JSON file prepared. If it does not appear, use Copy configuration.';
+});
+
+copyConfigButton.addEventListener('click', async () => {
+  if (!state || !renderedWindow || copyConfigButton.disabled) return;
+  const clickedVersion = version;
+  const json = JSON.stringify(demonstrationConfig(state, renderedWindow), null, 2) + '\n';
+  try {
+    await navigator.clipboard.writeText(json);
+    if (clickedVersion !== version) return;
+    $('config-fallback').hidden = true;
+    $('export-feedback').textContent = 'Input configuration JSON copied to your clipboard.';
+  } catch {
+    if (clickedVersion !== version) return;
+    const fallback = $('config-fallback');
+    const text = $('config-json');
+    text.value = json;
+    fallback.hidden = false;
+    fallback.open = true;
+    $('export-feedback').textContent = 'Clipboard access is unavailable. The JSON below is selected; use your browser’s Copy command.';
+    text.focus();
+    text.select();
+  }
 });
 
 document.querySelectorAll('[data-copy]').forEach(button => {
