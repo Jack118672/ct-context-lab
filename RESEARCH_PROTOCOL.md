@@ -30,7 +30,7 @@ python -m unittest -v test_ct_pipeline.py
 python ct_pipeline.py --help
 ```
 
-The provided environment had NumPy, pandas, scikit-learn and Pillow, but did not have PyTorch, torchvision or pydicom. The included numerical/statistical tests and Python compilation were executed there. Neural-network training, pretrained weight loading and real DICOM decoding were **not** executed. A successful local installation and one complete real-data pilot are required before relying on the training pipeline. No performance number from the synthetic tests is a medical result.
+The initial authoring environment lacked PyTorch, torchvision and pydicom, so it supported numerical tests and compilation only. Subsequent [GitHub Actions run 46186491273](https://github.com/Jack118672/ct-context-lab/actions/runs/46186491273), on 28 November 2026 at commit `4207b44ca0fa8f43056cfbaad11842b40ca0d151`, passed all 19 numerical tests, all 3 CPU neural/synthetic DICOM smoke tests, and all 11 JavaScript demonstration tests. The CPU tests exercised forward/backward computation, an optimizer update, checkpoint restoration, nine-channel input construction, and fabricated uncompressed DICOM decoding without pretrained downloads. See [VALIDATION.md](VALIDATION.md) for job links and exact versions. Real medical-data training and evaluation, GPU execution, pretrained initialization and the complete notebook/CLI workflow remain unverified. Complete a real-data pilot before interpreting research predictions; no synthetic test number is a medical result.
 
 ## Data and access
 
