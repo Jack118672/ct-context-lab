@@ -134,18 +134,19 @@ copyConfigButton.addEventListener('click', async () => {
   if (!state || !renderedWindow || copyConfigButton.disabled) return;
   const clickedVersion = version;
   const json = JSON.stringify(demonstrationConfig(state, renderedWindow), null, 2) + '\n';
+  const fallback = $('config-fallback');
+  const text = $('config-json');
+  text.value = json;
+  fallback.hidden = false;
+  fallback.open = true;
+  $('export-feedback').textContent = 'Preparing to copy configuration JSON. The exact rendered input configuration is available below.';
   try {
     await navigator.clipboard.writeText(json);
     if (clickedVersion !== version) return;
-    $('config-fallback').hidden = true;
+    fallback.hidden = true;
     $('export-feedback').textContent = 'Input configuration JSON copied to your clipboard.';
   } catch {
     if (clickedVersion !== version) return;
-    const fallback = $('config-fallback');
-    const text = $('config-json');
-    text.value = json;
-    fallback.hidden = false;
-    fallback.open = true;
     $('export-feedback').textContent = 'Clipboard access is unavailable. The JSON below is selected; use your browser’s Copy command.';
     text.focus();
     text.select();
