@@ -1,0 +1,7 @@
+numpy>=1.26,<3
+pandas>=2.1,<4
+scikit-learn>=1.4,<2
+Pillow>=10,<13
+pydicom>=3,<4
+torch>=2.2,<3
+torchvision>=0.17,<1
